@@ -2,6 +2,8 @@
 
 Un widget indépendant pour suivre le quota hebdomadaire Codex dans la barre des menus de macOS. Interface en français, panneau flottant déplaçable et compte à rebours en heure locale.
 
+**[Télécharger Quota 1.1 pour Mac (DMG)](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.1/Quota-1.1.dmg)** · [Notes de version](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.1)
+
 ## Installation
 
 Ouvre le DMG, lance Quota et confirme **Installer**. [Guide d’installation et de désinstallation](Installation.txt).
@@ -30,3 +32,7 @@ Depuis un Mac avec Xcode et ses outils de ligne de commande, exécute la command
 Le script fabrique l’icône, compile les deux architectures, signe localement l’app, lance les tests hors ligne et crée puis vérifie `build/Quota.dmg`. L’option `--app` s’arrête avant la création du disque et affiche le chemin de l’application. Pour vérifier manuellement le quota, exécute le binaire de l’app avec `--test`. Ce test utilise la session Codex locale et affiche deux relevés dans le terminal. Ne publie pas ces relevés.
 
 Projet indépendant, sans affiliation avec OpenAI ni ChatGPT Resets.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Michaël Guez.
