@@ -1,0 +1,30 @@
+QUOTA 1.1 POUR MAC
+macOS 13 ou plus récent · Intel et Apple Silicon
+
+1. Ouvre Quota.app dans le disque Quota et clique sur Installer.
+   L’application se copie dans le dossier Applications de ton compte.
+   Si tu préfères, copie Quota.app dans Applications puis ouvre cette copie.
+2. Autorise les notifications et, si macOS le demande, l’ouverture de session.
+3. Le pourcentage restant apparaît dans la barre des menus. Clique dessus
+   pour afficher le panneau. Tu peux éjecter le disque après installation.
+
+Si macOS bloque l’ouverture
+Cette version n’est pas notariée par Apple. Vérifie la provenance du fichier.
+Consulte les indications d’Apple sur les apps de développeurs non identifiés
+https://support.apple.com/fr-fr/102445
+Ne désactive pas les protections du Mac.
+
+Si le quota reste indisponible
+Quota utilise le client Codex présent sur ton Mac. Le bouton Installer Codex
+ouvre le guide officiel si aucun client compatible n’est détecté.
+Le bouton Connexion à Codex lance la connexion avec ton propre compte.
+Seuls les comptes qui renvoient une limite hebdomadaire sont pris en charge.
+Après un changement de compte, quitte et relance Quota.
+
+Les annonces de chatgptresets.com sont indicatives. Quota consulte ce site
+au démarrage puis toutes les deux heures quand le Mac est actif.
+Une annonce déjà présente à la première lecture ne déclenche pas d’alerte.
+
+Pour arrêter le démarrage automatique, ouvre Réglages Système > Général >
+Ouverture et extensions, puis désactive Quota. Pour désinstaller, quitte
+Quota avec le bouton marche/arrêt du panneau et mets l’app à la corbeille.
