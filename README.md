@@ -11,7 +11,7 @@ Ouvre le DMG, lance Quota et confirme **Installer**. [Guide d’installation et 
 - Mac Intel ou Apple Silicon sous macOS 13 ou plus récent. La compatibilité du client Codex installé peut être plus restrictive.
 - [Client Codex](https://developers.openai.com/codex/cli/) connecté à un compte qui expose une limite hebdomadaire. Quota cherche le client dans les emplacements habituels, puis dans les apps Codex et ChatGPT. Le bouton d’installation ouvre le guide officiel. La connexion passe par le client local.
 - L’ouverture automatique utilise le service macOS des éléments de connexion. Tu peux la désactiver dans Réglages Système.
-- La distribution locale utilise une signature ad hoc, sans notarisation. [Conseils de sécurité Apple](https://support.apple.com/fr-fr/102445).
+- Le DMG de la release v1.1 est signé avec le certificat Developer ID Application de Michael Guez et notarié par Apple. Les compilations locales du script utilisent une signature ad hoc, sans notarisation. [Conseils de sécurité Apple](https://support.apple.com/fr-fr/102445).
 
 ## Fonctionnement et confidentialité
 

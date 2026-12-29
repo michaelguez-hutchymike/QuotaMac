@@ -8,11 +8,9 @@ macOS 13 ou plus récent · Intel et Apple Silicon
 3. Le pourcentage restant apparaît dans la barre des menus. Clique dessus
    pour afficher le panneau. Tu peux éjecter le disque après installation.
 
-Si macOS bloque l’ouverture
-Cette version n’est pas notariée par Apple. Vérifie la provenance du fichier.
-Consulte les indications d’Apple sur les apps de développeurs non identifiés
-https://support.apple.com/fr-fr/102445
-Ne désactive pas les protections du Mac.
+Signature du DMG publié sur GitHub
+Éditeur : Michael Guez (SWBHZ2GL8D). Le DMG est notarié par Apple.
+Les compilations locales réalisées avec build.sh ne sont pas notariées.
 
 Si le quota reste indisponible
 Quota utilise le client Codex présent sur ton Mac. Le bouton Installer Codex
