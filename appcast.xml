@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>Quota for Mac</title>
+    <sparkle:bundleIdentifier>fr.michaelguez.QuotaCodex</sparkle:bundleIdentifier>
+    <item>
+      <title>Quota 1.4</title>
+      <pubDate>Wed, 30 Dec 2026 11:18:26 +0000</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.4/Quota-1.4.dmg" length="2100102" type="application/octet-stream" sparkle:edSignature="bIjndkgNdCNKPxOe0B0zV1vxgqo+IPdNqRg8boy6rMs9rjX0yQLYLipQEWOv4vpfbOYb5auNyXp5yGsJIRFJCg=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: eq1wQtaoZgTB/+9BVcHf0gHMN1PjEAZVPMM8fFLlG92XBPakNGpOXlhhf/0RubDdTVGCMzrw65sgdIWNFZa/Bg==
+length: 1103
+-->

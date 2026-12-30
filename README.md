@@ -2,7 +2,7 @@
 
 See how much of your weekly Codex quota is left without leaving your editor. Quota puts the percentage in your Mac’s menu bar. Click it to see when your limit resets or keep the floating panel open while you work.
 
-**[Download Quota 1.3 for Mac](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.3/Quota-1.3.dmg)** · [Release notes](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.3) · [Guide en français](Installation-fr.txt)
+**[Download Quota 1.4 for Mac](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.4/Quota-1.4.dmg)** · [Release notes](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.4) · [Guide en français](Installation-fr.txt)
 
 <p align="center">
   <img src="docs/quota.png" width="288" alt="Full Quota panel with 74% left, the weekly reset date and a countdown to an estimated reset">
@@ -19,11 +19,17 @@ Quota runs on **macOS 13 or later** on Apple silicon and Intel Macs. You need a 
 2. Allow notifications if you want reset alerts. If prompted, allow Quota to open at login.
 3. Click the percentage in the menu bar. Drag the bottom handle to adjust the panel’s height, or click the arrow at the top to switch between full and compact views.
 
-**Upgrading?** Quit Quota using the power button on the panel, replace the existing app in the same folder and reopen it. The [installation guide](Installation.txt) covers sign-in, troubleshooting and removal.
+**Upgrading from 1.3 or earlier?** Quit Quota using the power button on the panel, replace the existing app in the same folder and reopen it. The [installation guide](Installation.txt) covers sign-in, troubleshooting and removal.
+
+## App updates
+
+Starting with 1.4, Quota checks its [signed GitHub feed](appcast.xml) once a day while running. Click the **circled down arrow** in either panel size to check now. When a new release is available, choose **Install Update** to let Sparkle download, verify and install it. Silent installation is off by default.
+
+Update checks contact GitHub. Quota does not include Codex credentials or quota readings in these requests. Sparkle verifies the feed signature, the bundle identifier and the download signature before extraction.
 
 ## Language and local time
 
-Version 1.3 uses French when your Mac’s primary language is French, including regional variants. All other languages default to English. Restart Quota after changing your language. The panel and notifications use the Mac’s time zone.
+Version 1.4 uses French when your Mac’s primary language is French, including regional variants. All other languages default to English. Restart Quota after changing your language. The panel and notifications use the Mac’s time zone.
 
 ## What the two reset times mean
 
@@ -48,6 +54,6 @@ On a Mac with Xcode and its command line tools installed, run the following comm
 ./build.sh
 ```
 
-The script generates the icon, builds both architectures, applies an ad hoc signature, runs offline tests in English and French, and verifies `build/Quota.dmg`. Local builds are not notarized. Use `./build.sh --app` to skip packaging.
+The first build downloads [Sparkle 2.11.2](https://github.com/sparkle-project/Sparkle/releases/tag/2.11.2) and verifies the pinned SHA-256 digest. The script generates the icon, builds both architectures, applies an ad hoc signature, runs offline tests in English and French, and verifies `build/Quota.dmg`. Local builds are not notarized. Use `./build.sh --app` to skip packaging.
 
-[Contributions are welcome](CONTRIBUTING.md). Released under the [MIT license](LICENSE).
+[Contributions are welcome](CONTRIBUTING.md). Released under the [MIT license](LICENSE). [Sparkle license and credits](Sparkle-LICENSE.txt).

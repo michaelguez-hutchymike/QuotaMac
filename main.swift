@@ -1,5 +1,6 @@
 import Cocoa
 import ServiceManagement
+import Sparkle
 import UserNotifications
 
 // Use the primary macOS language, including regional variants such as fr-CA.
@@ -458,6 +459,12 @@ final class HeightGrip: NSView {
 
 final class Widget: NSObject, NSApplicationDelegate {
   let grip = HeightGrip()
+  private var updates: SPUStandardUpdaterController?
+  private let updateButton = NSButton()
+  @objc private func checkForUpdates(_ sender: Any?) {
+    NSApp.activate(ignoringOtherApps: true)
+    updates?.checkForUpdates(sender)
+  }
   let sizeButton = NSButton()
   var heading = NSTextField(), rest = NSTextField(), week = NSTextField()
   let separator = NSBox()
@@ -492,7 +499,8 @@ final class Widget: NSObject, NSApplicationDelegate {
     place(sizeButton, 190, 7, 26, 26)
     place(controls[0], 250, 7, 26, 26)
     place(controls[1], 220, 7, 26, 26)
-    place(heading, 15, 11, 174, 20)
+    place(updateButton, 160, 7, 26, 26)
+    place(heading, 15, 11, 143, 20)
     place(grip, 8, h - 16, 272, 16)
     rest.isHidden = compact
     sync.isHidden = compact || failed
@@ -626,6 +634,8 @@ final class Widget: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
     signal(SIGPIPE, SIG_IGN)
     if Setup.installIfNeeded() { return }
+    updates = SPUStandardUpdaterController(
+      startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     Setup.loginItem()
     alerts.start()
     watch.observed = alerts.observe
@@ -711,6 +721,15 @@ final class Widget: NSObject, NSApplicationDelegate {
     sizeButton.isBordered = false
     sizeButton.contentTintColor = .white
     card.addSubview(sizeButton)
+    let check = tr("Check for updates", "Rechercher des mises à jour")
+    updateButton.image = NSImage(
+      systemSymbolName: "arrow.down.circle", accessibilityDescription: check)
+    updateButton.toolTip = check
+    updateButton.isBordered = false
+    updateButton.contentTintColor = .white
+    updateButton.target = self
+    updateButton.action = #selector(checkForUpdates(_:))
+    card.addSubview(updateButton)
     if let screen = b.window?.screen ?? NSScreen.main {
       let f = screen.visibleFrame
       panel.setFrameTopLeftPoint(NSPoint(x: f.maxX - 302, y: f.maxY - 12))
@@ -768,7 +787,7 @@ final class Widget: NSObject, NSApplicationDelegate {
     let city = String(zone.identifier.split(separator: "/").last ?? "Local").replacingOccurrences(
       of: "_", with: " ")
     heading.stringValue =
-      "Codex  ·  " + (city.count <= 14 ? city : (zone.abbreviation() ?? "Local"))
+      "Codex  ·  " + (city.count <= 10 ? city : (zone.abbreviation() ?? "Local"))
     heading.toolTip = zone.identifier
     var scheduled = false
     detail.stringValue =

@@ -1,5 +1,11 @@
-QUOTA 1.3 POUR MAC
+QUOTA 1.4 POUR MAC
 macOS 13 ou plus récent · Intel et Apple Silicon
+
+Mises à jour à partir de la version 1.4
+Sparkle interroge GitHub chaque jour quand Quota est ouvert. Clique sur la
+flèche vers le bas entourée pour vérifier maintenant. Quand une version
+est disponible, choisis de l’installer pour mettre à jour et relancer Quota.
+Le flux et les mises à jour sont signés.
 
 Si tu utilises déjà Quota, quitte l’application, remplace l’ancienne copie
 par celle du DMG dans le même dossier puis relance Quota.
