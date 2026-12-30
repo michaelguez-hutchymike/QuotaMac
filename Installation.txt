@@ -1,37 +1,37 @@
-QUOTA 1.2 POUR MAC
-macOS 13 ou plus récent · Intel et Apple Silicon
+QUOTA 1.3 FOR MAC
+macOS 13 or later · Apple silicon and Intel
+Pour le guide en français, ouvre Installation-fr.txt.
 
-Si tu utilises déjà Quota, quitte l’application, remplace l’ancienne copie
-par celle du DMG dans le même dossier puis relance Quota.
+First installation
+1. Open Quota.app on the disk image and select Install. Quota copies
+   itself to your user Applications folder. You can also drag Quota
+   into Applications and open the copy you just made.
+2. Allow notifications and, if prompted, allow Quota to open at login.
+3. Click the percentage in the menu bar to show or hide the floating
+   panel. You can eject the disk image after installation.
 
-1. Ouvre Quota.app dans le disque Quota et clique sur Installer.
-   L’application se copie dans le dossier Applications de ton compte.
-   Si tu préfères, copie Quota.app dans Applications puis ouvre cette copie.
-2. Autorise les notifications et, si macOS le demande, l’ouverture de session.
-3. Le pourcentage restant apparaît dans la barre des menus. Clique dessus
-   pour afficher le panneau. Tu peux éjecter le disque après installation.
+Updating Quota
+Quit the running app with the power button on the panel. Drag the new
+copy to the same folder as your previous copy, replace it and reopen it.
 
-Taille et horaires
-Fais glisser la poignée en bas du panneau ou clique sur la flèche en haut
-pour changer sa hauteur. Quota mémorise ton choix. Les horaires suivent
-le fuseau du Mac. L’heure du dernier signalement peut différer de celle
-à laquelle ton compte a été réinitialisé.
+Language, time and size
+Quota uses French when French is your Mac’s primary language and English
+otherwise. Relaunch the app after changing languages. Times follow your
+Mac’s time zone. Drag the bottom handle to adjust the panel’s height or
+click the arrow at the top to switch between compact and full size.
 
-Signature du DMG publié sur GitHub
-Éditeur : Michael Guez (SWBHZ2GL8D). Le DMG est notarié par Apple.
-Les compilations locales réalisées avec build.sh ne sont pas notariées.
+If the quota is unavailable
+Quota needs a local Codex client and an account with a weekly limit.
+Install Codex opens the official setup guide. Sign in to Codex starts
+the client’s sign-in process. Restart Quota after switching accounts.
 
-Si le quota reste indisponible
-Quota utilise le client Codex présent sur ton Mac. Le bouton Installer Codex
-ouvre le guide officiel si aucun client compatible n’est détecté.
-Le bouton Connexion à Codex lance la connexion avec ton propre compte.
-Seuls les comptes qui renvoient une limite hebdomadaire sont pris en charge.
-Après un changement de compte, quitte et relance Quota.
+Reset announcements
+Quota checks chatgptresets.com at launch and every two hours while
+awake. The first successful check establishes a baseline. Estimates
+and the last reported time may differ from your actual account reset.
 
-Les annonces de chatgptresets.com sont indicatives. Quota consulte ce site
-au démarrage puis toutes les deux heures quand le Mac est actif.
-Une annonce déjà présente à la première lecture ne déclenche pas d’alerte.
-
-Pour arrêter le démarrage automatique, ouvre Réglages Système > Général >
-Ouverture et extensions, puis désactive Quota. Pour désinstaller, quitte
-Quota avec le bouton marche/arrêt du panneau et mets l’app à la corbeille.
+Distribution and removal
+The GitHub release DMG is signed by Michael Guez and notarized by Apple.
+Local builds made with build.sh are not notarized. To disable automatic
+launch, turn off Quota in System Settings > General > Login Items.
+To uninstall, quit Quota and move the application to the Trash.

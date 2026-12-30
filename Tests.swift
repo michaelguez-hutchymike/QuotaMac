@@ -15,7 +15,9 @@ func selfTest() {
   ] { precondition(h2.candidate(value) == nil) }
   prefs.removeObject(forKey: h.key)
   precondition(h.candidate(.none) == nil && h.candidate(.scheduled(a)) == a)
-  print("OK")
+  precondition(usesFrench("fr-FR") && usesFrench("fr-CA") && usesFrench("fr_CH"))
+  precondition(!usesFrench("en-US") && !usesFrench("ja-JP"))
+  print("Interface", french ? "fr" : "en")
   let snapshot =
     #"<h1 id="reset-status">Oui.</h1><time dateTime="2030-01-02T00:00:00Z"></time></section>"#
   precondition(
@@ -29,9 +31,10 @@ func selfTest() {
         .utf8)
     precondition(Reading(data)?.percent == 82)
   }
-  precondition(dayLabel(a, now: a) == "Aujourd’hui")
+  precondition(dayLabel(a, now: a) == (french ? "Aujourd’hui" : "Today"))
   precondition(
-    dayLabel(Calendar.current.date(byAdding: .day, value: 1, to: a)!, now: a) == "Demain")
+    dayLabel(Calendar.current.date(byAdding: .day, value: 1, to: a)!, now: a)
+      == (french ? "Demain" : "Tomorrow"))
   let sample = #"{\"lastResetAt\":\"2026-12-30T01:37:03.000Z\"}"#
   let event = Announcement.lastReported(sample)!
   let local = DateFormatter()
@@ -41,5 +44,5 @@ func selfTest() {
   precondition(local.string(from: event) == "30/12 02:37")
   local.timeZone = TimeZone(identifier: "America/Los_Angeles")!
   precondition(local.string(from: event) == "29/12 17:37")
-  print("Dates, quota, annonces et notifications vérifiés")
+  print("Date, quota, announcement and notification tests passed")
 }

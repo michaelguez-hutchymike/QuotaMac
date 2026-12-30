@@ -17,7 +17,9 @@ lipo -create "$tmp/arm64" "$tmp/x86_64" -output "$bin"
 codesign --force --sign - "$app"
 codesign --verify --strict --deep "$app"
 "$bin" --self-test
-cp "Installation.txt" "$tmp/disk/"
+"$bin" --self-test -AppleLanguages '(en)'
+"$bin" --self-test -AppleLanguages '(fr)'
+cp Installation.txt Installation-fr.txt LICENSE "$tmp/disk/"
 if [[ "${1:-}" == "--app" ]]; then echo "$app"; exit; fi
 hdiutil create -quiet -format UDZO -fs HFS+ -volname "Quota" -srcfolder "$tmp/disk" "$tmp/Quota.dmg"
 hdiutil verify "$tmp/Quota.dmg"

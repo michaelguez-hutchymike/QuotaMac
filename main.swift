@@ -2,6 +2,13 @@ import Cocoa
 import ServiceManagement
 import UserNotifications
 
+// Use the primary macOS language, including regional variants such as fr-CA.
+func usesFrench(_ language: String) -> Bool {
+  Locale(identifier: language).language.languageCode?.identifier == "fr"
+}
+let french = usesFrench(Locale.preferredLanguages.first ?? "en")
+func tr(_ english: String, _ français: String) -> String { french ? français : english }
+
 enum Setup {
   static let home = FileManager.default.homeDirectoryForCurrentUser
   static let userApps = home.appendingPathComponent("Applications")
@@ -35,7 +42,7 @@ enum Setup {
     a.messageText = title
     a.informativeText = text
     a.addButton(withTitle: action ?? "OK")
-    if action != nil { a.addButton(withTitle: "Annuler") }
+    if action != nil { a.addButton(withTitle: tr("Cancel", "Annuler")) }
     NSApp.activate(ignoringOtherApps: true)
     return a.runModal() == .alertFirstButtonReturn
   }
@@ -48,8 +55,11 @@ enum Setup {
     let fm = FileManager.default
     if fm.fileExists(atPath: target.path) {
       _ = message(
-        "Quota est déjà installé",
-        "Quitte Quota puis remplace l’application dans ton dossier Applications si tu souhaites la mettre à jour."
+        tr("Quota is already installed", "Quota est déjà installé"),
+        tr(
+          "To update Quota, quit the app and replace the copy in your Applications folder.",
+          "Quitte Quota puis remplace l’application dans ton dossier Applications si tu souhaites la mettre à jour."
+        )
       )
       NSWorkspace.shared.activateFileViewerSelecting([target])
       NSApp.terminate(nil)
@@ -57,9 +67,12 @@ enum Setup {
     }
     guard
       message(
-        "Installer Quota ?",
-        "Quota sera copié dans tes Applications et démarrera à l’ouverture de ta session. Il lira ton quota via Codex et consultera chatgptresets.com toutes les deux heures.",
-        "Installer")
+        tr("Install Quota?", "Installer Quota ?"),
+        tr(
+          "Quota will be copied to your Applications folder and open at login. It will read your usage via Codex and check chatgptresets.com every two hours.",
+          "Quota sera copié dans tes Applications et démarrera à l’ouverture de ta session. Il lira ton quota via Codex et consultera chatgptresets.com toutes les deux heures."
+        ),
+        tr("Install", "Installer"))
     else {
       NSApp.terminate(nil)
       return true
@@ -72,13 +85,15 @@ enum Setup {
       NSWorkspace.shared.openApplication(at: target, configuration: config) { _, error in
         DispatchQueue.main.async {
           if let error {
-            _ = message("Ouvre Quota dans tes Applications", error.localizedDescription)
+            _ = message(
+              tr("Open Quota in your Applications folder", "Ouvre Quota dans tes Applications"),
+              error.localizedDescription)
           }
           NSApp.terminate(nil)
         }
       }
     } catch {
-      _ = message("Installation impossible", error.localizedDescription)
+      _ = message(tr("Installation failed", "Installation impossible"), error.localizedDescription)
       NSApp.terminate(nil)
     }
     return true
@@ -93,9 +108,12 @@ enum Setup {
     if service.status == .notRegistered { try? service.register() }
     if service.status != .enabled {
       if message(
-        "Démarrage à autoriser",
-        "Autorise Quota dans les éléments d’ouverture de session de macOS pour le retrouver à chaque démarrage.",
-        "Ouvrir les réglages")
+        tr("Allow Quota to open at login", "Démarrage à autoriser"),
+        tr(
+          "Enable Quota in Login Items in System Settings to start it automatically when you sign in.",
+          "Autorise Quota dans les éléments d’ouverture de session de macOS pour le retrouver à chaque démarrage."
+        ),
+        tr("Open Settings", "Ouvrir les réglages"))
       {
         SMAppService.openSystemSettingsLoginItems()
       }
@@ -106,16 +124,16 @@ enum Setup {
 
 func dayLabel(_ date: Date, now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) -> String
 {
-  if calendar.isDate(date, inSameDayAs: now) { return "Aujourd’hui" }
+  if calendar.isDate(date, inSameDayAs: now) { return tr("Today", "Aujourd’hui") }
   if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
     calendar.isDate(date, inSameDayAs: tomorrow)
   {
-    return "Demain"
+    return tr("Tomorrow", "Demain")
   }
   let formatter = DateFormatter()
-  formatter.locale = Locale(identifier: "fr_FR")
+  formatter.locale = Locale(identifier: tr("en_US_POSIX", "fr_FR"))
   formatter.timeZone = calendar.timeZone
-  formatter.dateFormat = "EEE d MMM"
+  formatter.dateFormat = tr("EEE, MMM d", "EEE d MMM")
   return formatter.string(from: date)
 }
 
@@ -199,12 +217,14 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
   func observe(_ status: Announcement) {
     guard let date = history.candidate(status), pending.insert(date).inserted else { return }
     let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "fr_FR")
+    formatter.locale = Locale(identifier: tr("en_US_POSIX", "fr_FR"))
     formatter.timeZone = .autoupdatingCurrent
-    formatter.dateFormat = "EEEE d MMMM 'à' HH'h'mm"
+    formatter.dateFormat = tr("EEEE, MMMM d 'at' HH:mm", "EEEE d MMMM 'à' HH'h'mm")
     let content = UNMutableNotificationContent()
-    content.title = "Nouveau reset Codex annoncé"
-    content.body = "Horaire indicatif le " + formatter.string(from: date) + " selon ChatGPT Resets."
+    content.title = tr("New Codex reset announced", "Nouveau reset Codex annoncé")
+    content.body =
+      tr("Estimated for ", "Horaire indicatif le ") + formatter.string(from: date)
+      + tr(" according to ChatGPT Resets.", " selon ChatGPT Resets.")
     content.sound = .default
     let request = UNNotificationRequest(
       identifier: "reset-\(date.timeIntervalSince1970)", content: content, trigger: nil)
@@ -463,7 +483,8 @@ final class Widget: NSObject, NSApplicationDelegate {
       v.frame = NSRect(x: x, y: h - down - ht, width: w, height: ht)
     }
     let small = wanted <= 175
-    let hint = small ? "Agrandir le panneau" : "Réduire le panneau"
+    let hint =
+      small ? tr("Expand panel", "Agrandir le panneau") : tr("Shrink panel", "Réduire le panneau")
     sizeButton.image = NSImage(
       systemSymbolName: small ? "arrow.up.and.down" : "arrow.down.to.line",
       accessibilityDescription: hint)
@@ -537,7 +558,7 @@ final class Widget: NSObject, NSApplicationDelegate {
   var last: Reading?
   var failed = false
   var signingIn: Process?
-  let help = NSButton(title: "Configurer Codex", target: nil, action: nil)
+  let help = NSButton(title: tr("Set up Codex", "Configurer Codex"), target: nil, action: nil)
   @objc func configure() {
     guard let executable = Setup.locate() else {
       NSWorkspace.shared.open(URL(string: "https://developers.openai.com/codex/cli/")!)
@@ -545,9 +566,12 @@ final class Widget: NSObject, NSApplicationDelegate {
     }
     guard signingIn == nil,
       Setup.message(
-        "Connexion à Codex",
-        "Si tu es déjà connecté, vérifie que ton compte propose un quota hebdomadaire. Tu peux aussi ouvrir la connexion officielle Codex dans ton navigateur.",
-        "Se connecter")
+        tr("Sign in to Codex", "Connexion à Codex"),
+        tr(
+          "If you’re already signed in, check that your account has a weekly limit. You can also sign in to Codex in your browser.",
+          "Si tu es déjà connecté, vérifie que ton compte propose un quota hebdomadaire. Tu peux aussi ouvrir la connexion officielle Codex dans ton navigateur."
+        ),
+        tr("Sign in", "Se connecter"))
     else { return }
     let p = Process()
     p.executableURL = URL(fileURLWithPath: executable)
@@ -565,14 +589,19 @@ final class Widget: NSObject, NSApplicationDelegate {
         self.poll()
         if process.terminationStatus != 0 {
           _ = Setup.message(
-            "Connexion interrompue", "Ouvre Codex, connecte-toi puis actualise Quota.")
+            tr("Sign-in interrupted", "Connexion interrompue"),
+            tr(
+              "Open Codex, sign in, then refresh Quota.",
+              "Ouvre Codex, connecte-toi puis actualise Quota."))
         }
       }
     }
     do {
       try p.run()
       signingIn = p
-    } catch { _ = Setup.message("Connexion impossible", error.localizedDescription) }
+    } catch {
+      _ = Setup.message(tr("Sign-in failed", "Connexion impossible"), error.localizedDescription)
+    }
   }
   var next = Date.distantPast
   func label(_ text: String, _ y: Int, _ size: CGFloat, _ weight: NSFont.Weight = .regular)
@@ -624,9 +653,9 @@ final class Widget: NSObject, NSApplicationDelegate {
     card.layer?.cornerRadius = 18
     card.layer?.masksToBounds = true
     panel.contentView = card
-    heading = label("Codex  ·  Semaine", 139, 13, .semibold)
+    heading = label(tr("Codex  ·  Weekly", "Codex  ·  Semaine"), 139, 13, .semibold)
     number = label("—", 82, 38, .bold)
-    rest = label("restants", 92, 15, .medium).also {
+    rest = label(tr("left", "restants"), 92, 15, .medium).also {
       $0.frame.origin.x = 143
       $0.frame.size.width = 120
     }
@@ -638,15 +667,15 @@ final class Widget: NSObject, NSApplicationDelegate {
     bar.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.18).cgColor
     card.addSubview(bar)
     bar.addSubview(fill)
-    detail = label("Lecture du quota…", 34, 18, .semibold)
+    detail = label(tr("Checking quota…", "Lecture du quota…"), 34, 18, .semibold)
     sync = label("", 9, 12)
     sync.textColor = .secondaryLabelColor
     sync.frame.size.width = 218
-    button("xmark.circle.fill", 250, 136, "Masquer le panneau", #selector(toggle))
-    button("power", 220, 136, "Quitter Quota", #selector(quit))
-    button("arrow.clockwise", 249, 6, "Actualiser", #selector(refresh))
+    button("xmark.circle.fill", 250, 136, tr("Hide panel", "Masquer le panneau"), #selector(toggle))
+    button("power", 220, 136, tr("Quit Quota", "Quitter Quota"), #selector(quit))
+    button("arrow.clockwise", 249, 6, tr("Refresh", "Actualiser"), #selector(refresh))
     for v in card.subviews { v.frame.origin.y += 130 }
-    week = label("Reset hebdomadaire", 186, 12, .medium)
+    week = label(tr("Weekly reset", "Reset hebdomadaire"), 186, 12, .medium)
     weeklyHour = label("", 162, 21, .bold)
     weeklyHour.alignment = .right
     let line = separator
@@ -661,7 +690,9 @@ final class Widget: NSObject, NSApplicationDelegate {
     countdown.font = .monospacedDigitSystemFont(ofSize: 28, weight: .semibold)
     card.addSubview(announcement)
     card.addSubview(countdown)
-    button("arrow.up.right.square", 248, 96, "Voir ChatGPT Resets", #selector(source))
+    button(
+      "arrow.up.right.square", 248, 96, tr("Open ChatGPT Resets", "Voir ChatGPT Resets"),
+      #selector(source))
     for v in card.subviews {
       (v as? NSTextField)?.textColor = .white
       (v as? NSButton)?.contentTintColor = .white
@@ -673,7 +704,7 @@ final class Widget: NSObject, NSApplicationDelegate {
     card.addSubview(help)
     grip.resize = { [weak self] in self?.resizePanel($0) }
     grip.toggle = { [weak self] in self?.changeHeight() }
-    grip.toolTip = "Glisser pour ajuster la hauteur"
+    grip.toolTip = tr("Drag to adjust height", "Glisser pour ajuster la hauteur")
     card.addSubview(grip)
     sizeButton.target = self
     sizeButton.action = #selector(changeHeight)
@@ -695,7 +726,9 @@ final class Widget: NSObject, NSApplicationDelegate {
     client.report = { [weak self] value in
       guard let s = self else { return }
       if let value { s.last = value }
-      s.help.title = Setup.locate() == nil ? "Installer Codex" : "Connexion à Codex"
+      s.help.title =
+        Setup.locate() == nil
+        ? tr("Install Codex", "Installer Codex") : tr("Sign in to Codex", "Connexion à Codex")
       s.help.isHidden = value != nil
       s.sync.isHidden = value == nil
       let changed = s.failed != (value == nil)
@@ -729,7 +762,7 @@ final class Widget: NSObject, NSApplicationDelegate {
       (stale ? NSColor.systemGray : n <= 10 ? .systemRed : n <= 25 ? .systemOrange : .systemTeal)
       .cgColor
     let f = DateFormatter()
-    f.locale = Locale(identifier: "fr_FR")
+    f.locale = Locale(identifier: tr("en_US_POSIX", "fr_FR"))
     let zone = TimeZone.autoupdatingCurrent
     f.timeZone = zone
     let city = String(zone.identifier.split(separator: "/").last ?? "Local").replacingOccurrences(
@@ -739,45 +772,59 @@ final class Widget: NSObject, NSApplicationDelegate {
     heading.toolTip = zone.identifier
     var scheduled = false
     detail.stringValue =
-      valid.map { dayLabel($0.reset) } ?? (failed ? "Quota indisponible" : "Lecture du quota…")
+      valid.map { dayLabel($0.reset) }
+      ?? (failed
+        ? tr("Quota unavailable", "Quota indisponible")
+        : tr("Checking quota…", "Lecture du quota…"))
     f.dateFormat = "HH:mm"
     weeklyHour.stringValue = valid.map { f.string(from: $0.reset) } ?? ""
-    f.dateFormat = stale ? "dd/MM à HH:mm" : "HH:mm:ss"
+    f.dateFormat = stale ? tr("MMM d 'at' HH:mm", "dd/MM à HH:mm") : "HH:mm:ss"
     sync.stringValue =
-      last.map { (stale ? "Dernière lecture le " : "Actualisé à ") + f.string(from: $0.date) }
-      ?? (failed ? "Vérifie ta connexion à Codex" : "Connexion à Codex…")
+      last.map {
+        (stale ? tr("Last checked ", "Dernière lecture le ") : tr("Updated at ", "Actualisé à "))
+          + f.string(from: $0.date)
+      }
+      ?? (failed
+        ? tr("Check your Codex connection", "Vérifie ta connexion à Codex")
+        : tr("Connecting to Codex…", "Connexion à Codex…"))
     item.button?.toolTip =
-      "Codex · Quota hebdomadaire restant\n" + detail.stringValue + " " + weeklyHour.stringValue
+      tr("Codex · Weekly quota remaining\n", "Codex · Quota hebdomadaire restant\n")
+      + detail.stringValue + " " + weeklyHour.stringValue
       + "\n" + sync.stringValue
     countdown.stringValue = ""
     scheduledDay.stringValue = ""
     scheduledHour.stringValue = ""
     switch watch.status {
-    case .loading: announcement.stringValue = "Recherche d’un reset…"
-    case .unavailable: announcement.stringValue = "Annonce indisponible"
+    case .loading: announcement.stringValue = tr("Checking for resets…", "Recherche d’un reset…")
+    case .unavailable:
+      announcement.stringValue = tr("Reset status unavailable", "Annonce indisponible")
     case .none:
-      announcement.stringValue = "Aucun reset annoncé"
+      announcement.stringValue = tr("No reset announced", "Aucun reset annoncé")
       if let date = watch.reported {
-        announcement.stringValue = "Aucun prévu · dernier signalé"
+        announcement.stringValue = tr(
+          "No reset planned · last report", "Aucun prévu · dernier signalé")
         scheduledDay.stringValue = dayLabel(date)
         f.dateFormat = "HH:mm"
         scheduledHour.stringValue = f.string(from: date)
-        scheduledHour.toolTip = "Heure du signalement sur ChatGPT Resets"
+        scheduledHour.toolTip = tr(
+          "Time reported by ChatGPT Resets", "Heure du signalement sur ChatGPT Resets")
       }
     case .scheduled(let date):
       let seconds = Int(ceil(date.timeIntervalSinceNow))
       if seconds > 0 {
         scheduled = true
-        scheduledHour.toolTip = "Estimation de ChatGPT Resets, en heure locale"
-        announcement.stringValue = "Reset · horaire indicatif"
+        scheduledHour.toolTip = tr(
+          "ChatGPT Resets estimate in local time", "Estimation de ChatGPT Resets, en heure locale")
+        announcement.stringValue = tr("Estimated reset", "Reset · horaire indicatif")
         scheduledDay.stringValue = dayLabel(date)
         f.dateFormat = "HH:mm"
         scheduledHour.stringValue = f.string(from: date)
         countdown.stringValue = String(
-          format: "Dans %02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+          format: tr("In %02d:%02d:%02d", "Dans %02d:%02d:%02d"), seconds / 3600, seconds / 60 % 60,
+          seconds % 60)
         item.button?.title.append(" ↻")
       } else {
-        announcement.stringValue = "Heure du reset passée"
+        announcement.stringValue = tr("Estimated time has passed", "Heure du reset passée")
       }
     }
     if scheduled != isScheduled {
@@ -788,7 +835,10 @@ final class Widget: NSObject, NSApplicationDelegate {
       separator: " ")
     item.button?.toolTip?.append("\n" + info)
   }
-  @objc func source() { NSWorkspace.shared.open(URL(string: "https://chatgptresets.com/fr#list")!) }
+  @objc func source() {
+    NSWorkspace.shared.open(
+      URL(string: tr("https://chatgptresets.com/#list", "https://chatgptresets.com/fr#list"))!)
+  }
   @objc func refresh() {
     watch.next = .distantPast
     poll()

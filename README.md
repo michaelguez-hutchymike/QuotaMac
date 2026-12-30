@@ -1,46 +1,53 @@
-# Quota pour Mac
+# Quota for Mac
 
-Un widget indépendant pour suivre le quota hebdomadaire Codex dans la barre des menus de macOS. Interface en français, panneau flottant déplaçable et compte à rebours en heure locale.
+See how much of your weekly Codex quota is left without leaving your editor. Quota puts the percentage in your Mac’s menu bar. Click it to see when your limit resets or keep the floating panel open while you work.
 
-**[Télécharger Quota 1.2 pour Mac (DMG)](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.2/Quota-1.2.dmg)** · [Notes de version](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.2)
+**[Download Quota 1.3 for Mac](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.3/Quota-1.3.dmg)** · [Release notes](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.3) · [Guide en français](Installation-fr.txt)
 
-## Nouveautés de la version 1.2
+<p align="center">
+  <img src="docs/quota.png" width="288" alt="Full Quota panel with 74% left, the weekly reset date and a countdown to an estimated reset">
+  &nbsp;&nbsp;
+  <img src="docs/compact.png" width="288" alt="Compact Quota panel showing the same quota and reset times">
+</p>
+<p align="center"><em>Full and compact views with sample data.</em></p>
 
-- Fais glisser la poignée du bas pour ajuster la hauteur du panneau. La flèche du haut permet de passer directement du format compact au format détaillé. Quota mémorise la hauteur.
-- Le panneau affiche le fuseau du Mac et suit ses changements. Les notifications utilisent aussi l’heure locale.
-- L’heure du prochain reset est indicative. Quand aucun reset n’est prévu, Quota indique l’heure du dernier signalement si elle est disponible.
+## Get started
 
-## Installation
+Quota runs on **macOS 13 or later** on Apple silicon and Intel Macs. You need a compatible [Codex client](https://developers.openai.com/codex/cli/) signed in to an account with a weekly limit. The client may have its own macOS requirements.
 
-Pour mettre à jour Quota, quitte l’app, remplace la copie existante par celle du DMG dans le même dossier et relance-la.
+1. Open the DMG, launch Quota and choose **Install**. The app copies itself to your user Applications folder.
+2. Allow notifications if you want reset alerts. If prompted, allow Quota to open at login.
+3. Click the percentage in the menu bar. Drag the bottom handle to adjust the panel’s height, or click the arrow at the top to switch between full and compact views.
 
-Pour une première installation, ouvre le DMG, lance Quota et confirme **Installer**. [Guide d’installation et de désinstallation](Installation.txt).
+**Upgrading?** Quit Quota using the power button on the panel, replace the existing app in the same folder and reopen it. The [installation guide](Installation.txt) covers sign-in, troubleshooting and removal.
 
-- Mac Intel ou Apple Silicon sous macOS 13 ou plus récent. La compatibilité du client Codex installé peut être plus restrictive.
-- [Client Codex](https://developers.openai.com/codex/cli/) connecté à un compte qui expose une limite hebdomadaire. Quota cherche le client dans les emplacements habituels, puis dans les apps Codex et ChatGPT. Le bouton d’installation ouvre le guide officiel. La connexion passe par le client local.
-- L’ouverture automatique utilise le service macOS des éléments de connexion. Tu peux la désactiver dans Réglages Système.
-- Le DMG de la release v1.2 est signé avec le certificat Developer ID Application de Michael Guez et notarié par Apple. Les compilations locales du script utilisent une signature ad hoc, sans notarisation. [Conseils de sécurité Apple](https://support.apple.com/fr-fr/102445).
+## Language and local time
 
-## Fonctionnement et confidentialité
+Version 1.3 uses French when your Mac’s primary language is French, including regional variants. All other languages default to English. Restart Quota after changing your language. The panel and notifications use the Mac’s time zone.
 
-Quota lance un processus local Codex en mode app-server et lit la limite de 10 080 minutes toutes les 30 secondes. Le client Codex gère son authentification et ses appels au service. Le widget ne lit pas les conversations et ne stocke pas de mot de passe ni de clé API.
+## What the two reset times mean
 
-Indépendamment, Quota consulte [ChatGPT Resets](https://chatgptresets.com/fr) au lancement, toutes les deux heures en activité et sur actualisation manuelle. Ce site tiers reçoit une requête web ordinaire, sans le quota ni les identifiants Codex. Son annonce ne garantit pas la remise à zéro du compte. Le format HTML et le protocole Codex peuvent évoluer.
+- **Weekly reset** comes from your Codex account. Quota checks the local Codex client every 30 seconds.
+- **Estimated reset** comes from [ChatGPT Resets](https://chatgptresets.com/), an independent tracker. The countdown is an estimate. Your account may reset earlier or later. When no reset is scheduled, Quota shows the last reported time if available.
 
-La première lecture réussie sert de référence. Une nouvelle échéance future déclenche une notification lors de sa détection. Les horaires déjà vus et les préférences du panneau restent dans les réglages locaux. En l’absence de bannière système autorisée, une bannière intégrée apparaît pendant 12 secondes. Le Mac doit être éveillé et Quota ouvert pour effectuer les vérifications.
+Quota checks the tracker at launch, every two hours while the Mac is awake and when you refresh manually. The first successful check sets a baseline. A new future reset triggers an alert when detected. If system banners are unavailable, Quota shows a temporary in-app banner.
 
-## Compilation
+## Privacy and distribution
 
-Depuis un Mac avec Xcode et ses outils de ligne de commande, exécute la commande suivante à la racine du dépôt.
+Quota starts a local Codex app-server process to read rate limits. Codex handles authentication. Quota does not read your conversations or store API keys or passwords. It saves panel preferences and previously seen reset times locally.
+
+The tracker receives a normal web request without your Codex credentials or quota. Changes to the tracker’s HTML or the Codex protocol can temporarily affect the display.
+
+The release DMG is signed with Michael Guez’s Developer ID and notarized by Apple. This independent project is unaffiliated with OpenAI and ChatGPT Resets.
+
+## Build and contribute
+
+On a Mac with Xcode and its command line tools installed, run the following command from the repository root.
 
 ```sh
 ./build.sh
 ```
 
-Le script fabrique l’icône, compile les deux architectures, signe localement l’app, lance les tests hors ligne et crée puis vérifie `build/Quota.dmg`. L’option `--app` s’arrête avant la création du disque et affiche le chemin de l’application. Pour vérifier manuellement le quota, exécute le binaire de l’app avec `--test`. Ce test utilise la session Codex locale et affiche deux relevés dans le terminal. Ne publie pas ces relevés.
+The script generates the icon, builds both architectures, applies an ad hoc signature, runs offline tests in English and French, and verifies `build/Quota.dmg`. Local builds are not notarized. Use `./build.sh --app` to skip packaging.
 
-Projet indépendant, sans affiliation avec OpenAI ni ChatGPT Resets.
-
-## Licence
-
-[MIT](LICENSE) © 2026 Michaël Guez.
+[Contributions are welcome](CONTRIBUTING.md). Released under the [MIT license](LICENSE).
