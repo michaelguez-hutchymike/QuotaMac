@@ -1,5 +1,7 @@
 # Quota for Mac
 
+[![Total downloads](https://img.shields.io/github/downloads/michaelguez-hutchymike/QuotaMac/total?color=00a6b5)](https://github.com/michaelguez-hutchymike/QuotaMac/releases)
+
 See how much of your weekly Codex quota is left without leaving your editor. Quota puts the percentage in your Mac’s menu bar. Click it to see when your limit resets or keep the floating panel open while you work.
 
 **[Download Quota 1.4 for Mac](https://github.com/michaelguez-hutchymike/QuotaMac/releases/download/v1.4/Quota-1.4.dmg)** · [Release notes](https://github.com/michaelguez-hutchymike/QuotaMac/releases/tag/v1.4) · [Guide en français](Installation-fr.txt)
