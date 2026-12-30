@@ -1,5 +1,8 @@
-QUOTA 1.1 POUR MAC
+QUOTA 1.2 POUR MAC
 macOS 13 ou plus récent · Intel et Apple Silicon
+
+Si tu utilises déjà Quota, quitte l’application, remplace l’ancienne copie
+par celle du DMG dans le même dossier puis relance Quota.
 
 1. Ouvre Quota.app dans le disque Quota et clique sur Installer.
    L’application se copie dans le dossier Applications de ton compte.
@@ -7,6 +10,12 @@ macOS 13 ou plus récent · Intel et Apple Silicon
 2. Autorise les notifications et, si macOS le demande, l’ouverture de session.
 3. Le pourcentage restant apparaît dans la barre des menus. Clique dessus
    pour afficher le panneau. Tu peux éjecter le disque après installation.
+
+Taille et horaires
+Fais glisser la poignée en bas du panneau ou clique sur la flèche en haut
+pour changer sa hauteur. Quota mémorise ton choix. Les horaires suivent
+le fuseau du Mac. L’heure du dernier signalement peut différer de celle
+à laquelle ton compte a été réinitialisé.
 
 Signature du DMG publié sur GitHub
 Éditeur : Michael Guez (SWBHZ2GL8D). Le DMG est notarié par Apple.

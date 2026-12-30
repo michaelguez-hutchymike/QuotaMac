@@ -122,6 +122,15 @@ func dayLabel(_ date: Date, now: Date = Date(), calendar: Calendar = .autoupdati
 enum Announcement: Equatable {
   case loading, unavailable, none
   case scheduled(Date)
+  static func lastReported(_ html: String) -> Date? {
+    let normalized = html.replacingOccurrences(of: #"\""#, with: "\"")
+    guard let start = normalized.range(of: "\"lastResetAt\":\""),
+      let raw = normalized[start.upperBound...].split(separator: "\"").first
+    else { return nil }
+    let iso = ISO8601DateFormatter()
+    if raw.contains(".") { iso.formatOptions.insert(.withFractionalSeconds) }
+    return iso.date(from: String(raw))
+  }
   static func parse(_ html: String) -> Announcement {
     guard let start = html.range(of: "id=\"reset-status\""),
       let section = html[start.upperBound...].components(separatedBy: "</section>").first,
@@ -191,10 +200,11 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
     guard let date = history.candidate(status), pending.insert(date).inserted else { return }
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "fr_FR")
+    formatter.timeZone = .autoupdatingCurrent
     formatter.dateFormat = "EEEE d MMMM 'à' HH'h'mm"
     let content = UNMutableNotificationContent()
     content.title = "Nouveau reset Codex annoncé"
-    content.body = "Prévu le " + formatter.string(from: date) + " selon ChatGPT Resets."
+    content.body = "Horaire indicatif le " + formatter.string(from: date) + " selon ChatGPT Resets."
     content.sound = .default
     let request = UNNotificationRequest(
       identifier: "reset-\(date.timeIntervalSince1970)", content: content, trigger: nil)
@@ -248,6 +258,7 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
 final class ResetWatch {
   var observed: (Announcement) -> Void = { _ in }
   var status = Announcement.loading
+  var reported: Date?
   var next = Date.distantPast
   var busy = false
   let session = URLSession(configuration: .ephemeral)
@@ -259,15 +270,19 @@ final class ResetWatch {
       timeoutInterval: 15)
     session.dataTask(with: request) { data, response, _ in
       var value = Announcement.unavailable
+      var event: Date?
       if (response as? HTTPURLResponse)?.statusCode == 200,
         response?.url?.host == "chatgptresets.com",
         let data, let html = String(data: data, encoding: .utf8)
       {
         value = Announcement.parse(html)
+        event = Announcement.lastReported(html)
       }
       let result = value
+      let reported = event
       DispatchQueue.main.async {
         self.status = result
+        self.reported = reported
         self.observed(result)
         self.next = Date().addingTimeInterval(7200)
         self.busy = false
@@ -388,7 +403,125 @@ final class Client {
   }
 }
 
+final class HeightGrip: NSView {
+  var resize: ((CGFloat) -> Void)?
+  var toggle: (() -> Void)?
+  private var start: CGFloat = 0
+  private var height: CGFloat = 0
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+  private func screenY(_ event: NSEvent) -> CGFloat {
+    window?.convertPoint(toScreen: event.locationInWindow).y ?? NSEvent.mouseLocation.y
+  }
+  override var mouseDownCanMoveWindow: Bool { false }
+  override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeUpDown) }
+  override func mouseDown(with event: NSEvent) {
+    start = screenY(event)
+    height = window?.frame.height ?? 306
+    if event.clickCount == 2 { toggle?() }
+  }
+  override func mouseDragged(with event: NSEvent) {
+    resize?(height + start - screenY(event))
+  }
+  override func mouseUp(with event: NSEvent) {
+    if event.clickCount == 1 && abs(screenY(event) - start) > 2 {
+      resize?(height + start - screenY(event))
+    }
+  }
+  override func draw(_ dirtyRect: NSRect) {
+    NSColor(white: 1, alpha: 0.55).setFill()
+    NSBezierPath(
+      roundedRect: NSRect(x: bounds.midX - 21, y: 6, width: 42, height: 3), xRadius: 1.5,
+      yRadius: 1.5
+    ).fill()
+  }
+}
+
 final class Widget: NSObject, NSApplicationDelegate {
+  let grip = HeightGrip()
+  let sizeButton = NSButton()
+  var heading = NSTextField(), rest = NSTextField(), week = NSTextField()
+  let separator = NSBox()
+  var controls: [NSButton] = []
+  var wanted: CGFloat = 230
+  var isScheduled = false
+  @objc func changeHeight() { resizePanel(wanted <= 175 ? 306 : 144) }
+  func resizePanel(_ height: CGFloat) {
+    wanted = max(144, min(height.rounded(), 306))
+    UserDefaults.standard.set(Double(wanted), forKey: "widgetHeight")
+    arrange()
+  }
+  func arrange() {
+    let h = max(wanted, isScheduled ? 178 : 144)
+    let top = panel.frame.maxY
+    var y = top - h
+    if let area = panel.screen?.visibleFrame { y = max(area.minY, min(y, area.maxY - h)) }
+    panel.setFrame(NSRect(x: panel.frame.minX, y: y, width: 288, height: h), display: true)
+    let compact = h < 224
+    let extra: CGFloat = isScheduled ? (compact ? 30 : 41) : 0
+    let space = h - extra
+    func place(_ v: NSView, _ x: CGFloat, _ down: CGFloat, _ w: CGFloat, _ ht: CGFloat) {
+      v.frame = NSRect(x: x, y: h - down - ht, width: w, height: ht)
+    }
+    let small = wanted <= 175
+    let hint = small ? "Agrandir le panneau" : "Réduire le panneau"
+    sizeButton.image = NSImage(
+      systemSymbolName: small ? "arrow.up.and.down" : "arrow.down.to.line",
+      accessibilityDescription: hint)
+    sizeButton.toolTip = hint
+    place(sizeButton, 190, 7, 26, 26)
+    place(controls[0], 250, 7, 26, 26)
+    place(controls[1], 220, 7, 26, 26)
+    place(heading, 15, 11, 174, 20)
+    place(grip, 8, h - 16, 272, 16)
+    rest.isHidden = compact
+    sync.isHidden = compact || failed
+    separator.isHidden = compact
+    help.isHidden = !failed
+    controls[2].isHidden = compact
+    number.font = .systemFont(ofSize: compact ? 26 : 38, weight: .bold)
+    detail.font = .systemFont(ofSize: compact ? 15 : 18, weight: .semibold)
+    weeklyHour.font = .monospacedDigitSystemFont(ofSize: compact ? 16 : 21, weight: .bold)
+    scheduledDay.font = .systemFont(ofSize: compact ? 15 : 18, weight: .semibold)
+    scheduledHour.font = .monospacedDigitSystemFont(ofSize: compact ? 16 : 21, weight: .bold)
+    countdown.font = .monospacedDigitSystemFont(ofSize: compact ? 18 : 24, weight: .semibold)
+    if compact {
+      let gap = (space - 144) / 4
+      place(number, 15, 32, 90, 35)
+      place(week, 112, 32, 160, 17)
+      place(detail, 112, 47, 105, 22)
+      place(weeklyHour, 215, 46, 57, 23)
+      place(bar, 18, 70 + gap, 252, 6)
+      place(announcement, 15, 81 + gap * 2, 234, 20)
+      place(controls[3], 249, 78 + gap * 2, 24, 24)
+      place(scheduledDay, 15, 103 + gap * 3, 170, 23)
+      place(scheduledHour, 185, 102 + gap * 3, 87, 24)
+      place(help, 100, 34, 175, 31)
+      place(countdown, 15, h - 44, 258, 26)
+    } else {
+      let gap = (space - 224) / 6
+      place(number, 15, 30, 123, 51)
+      place(rest, 140, 51, 124, 23)
+      place(bar, 18, 80 + gap, 252, 7)
+      place(week, 15, 92 + 2 * gap, 256, 18)
+      place(detail, 15, 109 + 2 * gap, 180, 26)
+      place(weeklyHour, 190, 106 + 2 * gap, 82, 30)
+      place(sync, 15, 134 + 3 * gap, 224, 18)
+      place(help, 14, 129 + 3 * gap, 222, 30)
+      place(controls[2], 249, 128 + 3 * gap, 26, 26)
+      place(separator, 18, 155 + 4 * gap, 252, 1)
+      place(announcement, 15, 161 + 5 * gap, 230, 21)
+      place(controls[3], 249, 158 + 5 * gap, 26, 26)
+      place(scheduledDay, 15, 182 + 6 * gap, 170, 26)
+      place(scheduledHour, 185, 179 + 6 * gap, 87, 30)
+      place(countdown, 15, h - 52, 258, 34)
+    }
+    week.isHidden = failed && compact
+    detail.isHidden = failed && compact
+    weeklyHour.isHidden = failed && compact
+    if failed && compact { place(number, 15, 32, 77, 35) }
+    fill.frame.size.height = bar.bounds.height
+  }
+
   let alerts = Alerts()
   let watch = ResetWatch()
   let announcement = NSTextField(labelWithString: ""), countdown = NSTextField(labelWithString: "")
@@ -459,6 +592,7 @@ final class Widget: NSObject, NSApplicationDelegate {
     b.frame = NSRect(x: x, y: y, width: 26, height: 26)
     b.toolTip = tip
     card.addSubview(b)
+    controls.append(b)
   }
   func applicationDidFinishLaunching(_ notification: Notification) {
     signal(SIGPIPE, SIG_IGN)
@@ -490,9 +624,9 @@ final class Widget: NSObject, NSApplicationDelegate {
     card.layer?.cornerRadius = 18
     card.layer?.masksToBounds = true
     panel.contentView = card
-    _ = label("Codex  ·  Semaine", 139, 13, .semibold)
+    heading = label("Codex  ·  Semaine", 139, 13, .semibold)
     number = label("—", 82, 38, .bold)
-    _ = label("restants", 92, 15, .medium).also {
+    rest = label("restants", 92, 15, .medium).also {
       $0.frame.origin.x = 143
       $0.frame.size.width = 120
     }
@@ -512,10 +646,10 @@ final class Widget: NSObject, NSApplicationDelegate {
     button("power", 220, 136, "Quitter Quota", #selector(quit))
     button("arrow.clockwise", 249, 6, "Actualiser", #selector(refresh))
     for v in card.subviews { v.frame.origin.y += 130 }
-    _ = label("Reset hebdomadaire", 186, 12, .medium)
+    week = label("Reset hebdomadaire", 186, 12, .medium)
     weeklyHour = label("", 162, 21, .bold)
     weeklyHour.alignment = .right
-    let line = NSBox(frame: NSRect(x: 18, y: 131, width: 252, height: 1))
+    let line = separator
     line.boxType = .separator
     card.addSubview(line)
     announcement.frame = NSRect(x: 18, y: 98, width: 254, height: 22)
@@ -537,11 +671,24 @@ final class Widget: NSObject, NSApplicationDelegate {
     help.frame = NSRect(x: 14, y: 135, width: 222, height: 30)
     help.isHidden = true
     card.addSubview(help)
+    grip.resize = { [weak self] in self?.resizePanel($0) }
+    grip.toggle = { [weak self] in self?.changeHeight() }
+    grip.toolTip = "Glisser pour ajuster la hauteur"
+    card.addSubview(grip)
+    sizeButton.target = self
+    sizeButton.action = #selector(changeHeight)
+    sizeButton.isBordered = false
+    sizeButton.contentTintColor = .white
+    card.addSubview(sizeButton)
     if let screen = b.window?.screen ?? NSScreen.main {
       let f = screen.visibleFrame
       panel.setFrameTopLeftPoint(NSPoint(x: f.maxX - 302, y: f.maxY - 12))
     }
     panel.setFrameAutosaveName("QuotaPositionV3")
+    wanted = CGFloat(UserDefaults.standard.object(forKey: "widgetHeight") as? Double ?? 192)
+    arrange()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(clockChanged), name: .NSSystemTimeZoneDidChange, object: nil)
     if UserDefaults.standard.object(forKey: "visible") as? Bool ?? true {
       panel.orderFrontRegardless()
     }
@@ -551,7 +698,9 @@ final class Widget: NSObject, NSApplicationDelegate {
       s.help.title = Setup.locate() == nil ? "Installer Codex" : "Connexion à Codex"
       s.help.isHidden = value != nil
       s.sync.isHidden = value == nil
+      let changed = s.failed != (value == nil)
       s.failed = value == nil
+      if changed { s.arrange() } else { s.sync.isHidden = s.failed || s.panel.frame.height < 224 }
       s.render()
     }
     NSWorkspace.shared.notificationCenter.addObserver(
@@ -564,6 +713,10 @@ final class Widget: NSObject, NSApplicationDelegate {
     }
     RunLoop.main.add(timer, forMode: .common)
   }
+  @objc func clockChanged() {
+    NSTimeZone.resetSystemTimeZone()
+    render()
+  }
   func render() {
     let valid = last.flatMap { $0.reset > Date() ? $0 : nil }
     let stale = failed || (last.map { Date().timeIntervalSince($0.date) > 75 } ?? false)
@@ -571,12 +724,20 @@ final class Widget: NSObject, NSApplicationDelegate {
     item.button?.title = " " + str + (stale ? " !" : "")
     number.stringValue = str
     let n = valid?.percent ?? 0
-    fill.frame = NSRect(x: 0, y: 0, width: 252 * CGFloat(n) / 100, height: 8)
+    fill.frame = NSRect(x: 0, y: 0, width: 252 * CGFloat(n) / 100, height: bar.bounds.height)
     fill.layer?.backgroundColor =
       (stale ? NSColor.systemGray : n <= 10 ? .systemRed : n <= 25 ? .systemOrange : .systemTeal)
       .cgColor
     let f = DateFormatter()
     f.locale = Locale(identifier: "fr_FR")
+    let zone = TimeZone.autoupdatingCurrent
+    f.timeZone = zone
+    let city = String(zone.identifier.split(separator: "/").last ?? "Local").replacingOccurrences(
+      of: "_", with: " ")
+    heading.stringValue =
+      "Codex  ·  " + (city.count <= 14 ? city : (zone.abbreviation() ?? "Local"))
+    heading.toolTip = zone.identifier
+    var scheduled = false
     detail.stringValue =
       valid.map { dayLabel($0.reset) } ?? (failed ? "Quota indisponible" : "Lecture du quota…")
     f.dateFormat = "HH:mm"
@@ -594,11 +755,21 @@ final class Widget: NSObject, NSApplicationDelegate {
     switch watch.status {
     case .loading: announcement.stringValue = "Recherche d’un reset…"
     case .unavailable: announcement.stringValue = "Annonce indisponible"
-    case .none: announcement.stringValue = "Aucun reset annoncé"
+    case .none:
+      announcement.stringValue = "Aucun reset annoncé"
+      if let date = watch.reported {
+        announcement.stringValue = "Aucun prévu · dernier signalé"
+        scheduledDay.stringValue = dayLabel(date)
+        f.dateFormat = "HH:mm"
+        scheduledHour.stringValue = f.string(from: date)
+        scheduledHour.toolTip = "Heure du signalement sur ChatGPT Resets"
+      }
     case .scheduled(let date):
       let seconds = Int(ceil(date.timeIntervalSinceNow))
       if seconds > 0 {
-        announcement.stringValue = "Reset annoncé"
+        scheduled = true
+        scheduledHour.toolTip = "Estimation de ChatGPT Resets, en heure locale"
+        announcement.stringValue = "Reset · horaire indicatif"
         scheduledDay.stringValue = dayLabel(date)
         f.dateFormat = "HH:mm"
         scheduledHour.stringValue = f.string(from: date)
@@ -608,6 +779,10 @@ final class Widget: NSObject, NSApplicationDelegate {
       } else {
         announcement.stringValue = "Heure du reset passée"
       }
+    }
+    if scheduled != isScheduled {
+      isScheduled = scheduled
+      arrange()
     }
     let info = [announcement, scheduledDay, scheduledHour, countdown].map { $0.stringValue }.joined(
       separator: " ")

@@ -32,5 +32,14 @@ func selfTest() {
   precondition(dayLabel(a, now: a) == "Aujourd’hui")
   precondition(
     dayLabel(Calendar.current.date(byAdding: .day, value: 1, to: a)!, now: a) == "Demain")
+  let sample = #"{\"lastResetAt\":\"2026-12-30T01:37:03.000Z\"}"#
+  let event = Announcement.lastReported(sample)!
+  let local = DateFormatter()
+  local.locale = Locale(identifier: "fr_FR")
+  local.dateFormat = "dd/MM HH:mm"
+  local.timeZone = TimeZone(identifier: "Europe/Paris")!
+  precondition(local.string(from: event) == "30/12 02:37")
+  local.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+  precondition(local.string(from: event) == "29/12 17:37")
   print("Dates, quota, annonces et notifications vérifiés")
 }
